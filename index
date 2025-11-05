@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>數字炸彈遊戲</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f0f0;
+            margin: 0;
+            text-align: center;
+        }
+        .container {
+            background-color: #fff;
+            padding: 2em;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            width: 90%;
+        }
+        h1 {
+            color: #333;
+        }
+        p#range-text, p#message {
+            font-size: 1.2em;
+            color: #555;
+            margin-top: 1em;
+            min-height: 2em;
+        }
+        input[type="number"] {
+            width: 80%;
+            padding: 0.5em;
+            font-size: 1em;
+            margin: 1em 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-align: center;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 0.7em 1.5em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        button:active {
+            transform: translateY(1px);
+        }
+        .correct {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .wrong {
+            color: #dc3545;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>數字炸彈遊戲</h1>
+        <p>我已經在心中想好一個數字了。</p>
+        <p id="range-text">炸彈數字的範圍是 1 到 100。</p>
+        <input type="number" id="guessInput" placeholder="請輸入你猜的數字">
+        <button onclick="checkGuess()">猜看看</button>
+        <p id="message"></p>
+    </div>
+
+    <script>
+        // 設定數字範圍
+        let lowerBound = 1;
+        let upperBound = 100;
+        
+        // 隨機產生炸彈數字
+        let secretNumber = Math.floor(Math.random() * (upperBound - lowerBound + 1)) + lowerBound;
+
+        // 追蹤猜測次數
+        let guessCount = 0;
+
+        // 獲取 HTML 元素
+        const guessInput = document.getElementById('guessInput');
+        const rangeText = document.getElementById('range-text');
+        const messageText = document.getElementById('message');
+
+        // 檢查猜測的函式
+        function checkGuess() {
+            let guess = parseInt(guessInput.value);
+            
+            // 檢查輸入是否為有效數字
+            if (isNaN(guess) || guess < lowerBound || guess > upperBound) {
+                messageText.textContent = `輸入無效，請在 ${lowerBound} 到 ${upperBound} 之間輸入數字。`;
+                messageText.className = 'wrong';
+                return;
+            }
+
+            guessCount++;
+
+            // 判斷玩家的猜測
+            if (guess === secretNumber) {
+                messageText.textContent = `恭喜你！炸彈爆炸了！數字就是 ${secretNumber}。你總共猜了 ${guessCount} 次。`;
+                messageText.className = 'correct';
+                // 遊戲結束後禁用輸入和按鈕
+                guessInput.disabled = true;
+                document.querySelector('button').disabled = true;
+            } else if (guess < secretNumber) {
+                lowerBound = guess + 1;
+                rangeText.textContent = `炸彈比 ${guess} 大！新的範圍是 ${lowerBound} 到 ${upperBound}。`;
+                messageText.textContent = '猜錯了，請再試一次。';
+                messageText.className = 'wrong';
+            } else { // guess > secretNumber
+                upperBound = guess - 1;
+                rangeText.textContent = `炸彈比 ${guess} 小！新的範圍是 ${lowerBound} 到 ${upperBound}。`;
+                messageText.textContent = '猜錯了，請再試一次。';
+                messageText.className = 'wrong';
+            }
+            
+            // 清空輸入框
+            guessInput.value = '';
+            guessInput.focus();
+        }
+    </script>
+</body>
+</html>
